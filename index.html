@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PUSTAKA KREANOVA versi 3 (19 Des 2026): login warga 1 password, unggah diperbaiki, notifikasi terlihat. Pasangkan dengan schema.sql versi 3. -->
+<!-- PUSTAKA KREANOVA versi 3.1 (19 Des 2026): login warga 1 password, unggah diperbaiki, notifikasi terlihat. Pasangkan dengan schema.sql versi 3. -->
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -12,6 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>html,body{margin:0;height:100%;background:#06183F}</style>
+<script>
+/* Pengaman layar kosong: aktif hanya jika skrip utama GAGAL berjalan (mis. tanda kutip konfigurasi salah atau file terpotong). */
+(function(){var errs=[];window.addEventListener('error',function(e){errs.push((e.message||'error')+(e.lineno?' (baris '+e.lineno+')':''))});
+window.addEventListener('unhandledrejection',function(e){errs.push(String(e.reason&&e.reason.message||e.reason))});
+setTimeout(function(){if(window.__pkOk)return;var d=document.createElement('div');
+d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:16px;background:#FAF7F2;font:16px/1.5 Arial,sans-serif;color:#2B2118;overflow:auto';
+var q=/Unexpected|Invalid or unexpected|is not defined|missing/i.test(errs.join(' '));
+d.innerHTML='<div style="max-width:600px;background:#fff;border:1px solid #d9c9b0;border-radius:16px;padding:22px;box-shadow:0 8px 30px #0002"><b style="color:#b91c1c;font-size:18px">Aplikasi gagal dimulai.</b><p>Skrip aplikasi berhenti sebelum tampil. Kemungkinan penyebab'+(q?' (paling mungkin nomor 1)':'')+':</p><ol style="padding-left:20px"><li><b>Tanda kutip pada bagian KONFIGURASI di index.html hilang atau berubah.</b> Nilainya harus tepat seperti <code>const SUPABASE_URL = "https://xxxx.supabase.co";</code> dengan kutip lurus <code>"</code>, bukan kutip melengkung dari Word atau WhatsApp, dan tidak ada baris yang terputus.</li><li>File index.html terpotong atau rusak saat diunggah atau disalin ke GitHub. Unggah ulang file aslinya lewat Add file, Upload files (jangan tempel isinya di editor web).</li><li>Peramban lama atau memblokir skrip. Coba Chrome terbaru.</li></ol><p style="margin:0"><small>Detail teknis: '+(errs.join(' | ').replace(/</g,'&lt;')||'tidak ada pesan')+'</small></p></div>';
+document.body.appendChild(d)},3000)})();
+</script>
 <style id="pk-v2">
 #pk aside{background:rgba(255,253,249,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .lgn{background:rgba(255,253,249,.82);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid #fff9}
@@ -197,7 +207,7 @@ main.home>h3{color:#fff}
 // 3) Ubah IS_PREVIEW menjadi false saat deploy: mode preview dan data contoh hilang total,
 //    aplikasi langsung 100% terhubung ke Supabase (Auth admin + tabel pengguna + CRUD + Storage).
 const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY
-const SUPABASE_URL = "https://smaguiidclgivhswsdhd.supabase.co;
+const SUPABASE_URL = "https://smaguiidclgivhswsdhd.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_AgadyyzJfDOdeWYRvcx3nQ_fDHsoi1Z";
 // ================================================================
 
@@ -369,10 +379,11 @@ function pan(){const s=(t,l)=>`<div class="c"><h4 style="margin-top:0">${t}</h4>
 async function previewInit(){
  cfg={nama:'PUSTAKA KREANOVA',suara:true,buku_fisik:0,hash_warga:await sha('warga123')};cats=[{id:1,nama:'Buku Teks'},{id:2,nama:'Puisi'}];
  books=[{id:1,judul:'Contoh: Bilangan Bulat',penulis:'Guru',kelas_jabatan:'Guru',kategori_id:1,tipe_isbn:'Non ISBN',narasi:'Mengenal bilangan bulat positif, nol, dan negatif lewat contoh suhu pada termometer.',file_url:'data:text/plain;charset=utf-8,'+encodeURIComponent('Bilangan Bulat\n\nBilangan bulat terdiri dari bilangan positif, nol, dan bilangan negatif.\n\nPada garis bilangan, bilangan di sebelah kanan selalu lebih besar daripada bilangan di sebelah kirinya.'),jenis_file:'txt',created_at:new Date().toISOString()}]}
-async function init(){
+async function init(){window.__pkOk=true;
  try{const m={name:'Pustaka Kreanova',short_name:'Pustaka',start_url:'.',display:'standalone',background_color:'#FAF7F2',theme_color:'#6F4122',icons:[{src:'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#6F4122"/><text x="50" y="68" font-size="56" text-anchor="middle">📚</text></svg>'),sizes:'any',type:'image/svg+xml'}]},l=document.createElement('link');l.rel='manifest';l.href='data:application/json,'+encodeURIComponent(JSON.stringify(m));document.head.appendChild(l);
   navigator.serviceWorker&&navigator.serviceWorker.register(URL.createObjectURL(new Blob(["self.addEventListener('fetch',()=>{})"],{type:'text/javascript'}))).catch(()=>{})}catch(e){}
  if(IS_PREVIEW){await previewInit();return loginView()}
+ if(!/^https:\/\/[^\s"']+$/i.test(String(SUPABASE_URL))||String(SUPABASE_ANON_KEY).length<20||/ANDA/.test(SUPABASE_URL+SUPABASE_ANON_KEY)){$('#pk').innerHTML='<div class="lgw"><div class="lgn"><b>Konfigurasi Supabase belum benar.</b><br><br>Buka index.html, cari bagian KONFIGURASI APLIKASI, lalu isi SUPABASE_URL (diawali https://) dan SUPABASE_ANON_KEY dari Supabase, Project Settings, API. Nilai harus diapit tanda kutip.<br><br><small>Atau ubah IS_PREVIEW menjadi true untuk mencoba mode preview.</small></div></div>';return}
  try{await ld(CDN.sb);sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await load();
   const s=await sb.auth.getSession();if(s.data.session)role='admin';else try{const r=sessionStorage.getItem('pk_role');if(r=='warga')role=r}catch(e){}
   if(role){shell();nav('home')}else loginView()}catch(e){$('#pk').innerHTML='<div class="lgn"><b>Gagal terhubung ke Supabase.</b><br><br>'+E(e&&e.message?(/failed to fetch|networkerror|load failed/i.test(e.message)?'Tidak dapat menghubungi server Supabase. Periksa SUPABASE_URL dan koneksi internet.':e.message):'Pustaka Supabase tidak dapat dimuat. Periksa koneksi internet.')+'<br><br><small>Periksa SUPABASE_URL, ANON KEY, dan pastikan schema.sql sudah dijalankan.</small></div>'}}
